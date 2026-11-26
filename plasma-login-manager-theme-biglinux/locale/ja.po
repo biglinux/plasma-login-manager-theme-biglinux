@@ -1,0 +1,57 @@
+# Japanese translation of plasma-login-manager-theme-biglinux.
+# This file is distributed under the same license as the plasma-login-manager-theme-biglinux package.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-login-manager-theme-biglinux\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 14:29-0300\n"
+"PO-Revision-Date: 2026-11-26 15:00-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Desktop: %1"
+msgstr "デスクトップセッション: %1"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Repair mode: type your password to open the Control Center."
+msgstr "修復モード: コントロールセンターを開くにはパスワードを入力してください。"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Previous user"
+msgstr "前のユーザー"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Next user"
+msgstr "次のユーザー"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Keyboard"
+msgstr "キーボード"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Hide the on-screen keyboard"
+msgstr "オンスクリーンキーボードを非表示"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Show the on-screen keyboard"
+msgstr "オンスクリーンキーボードを表示"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Repair"
+msgstr "修復"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid ""
+"Opens only the Control Center, to fix the system when the desktop does not "
+"start."
+msgstr "デスクトップが起動しないときにシステムを修復するため、コントロールセンターだけを開きます。"

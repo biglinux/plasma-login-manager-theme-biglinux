@@ -1,0 +1,61 @@
+# Portuguese translation of plasma-login-manager-theme-biglinux.
+# This file is distributed under the same license as the plasma-login-manager-theme-biglinux package.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-login-manager-theme-biglinux\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 14:29-0300\n"
+"PO-Revision-Date: 2026-11-26 15:00-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Desktop: %1"
+msgstr "Sessão do ambiente de trabalho: %1"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Repair mode: type your password to open the Control Center."
+msgstr ""
+"Modo de reparação: introduza a sua palavra-passe para abrir a Central de "
+"Controle."
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Previous user"
+msgstr "Utilizador anterior"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Next user"
+msgstr "Utilizador seguinte"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Hide the on-screen keyboard"
+msgstr "Ocultar o teclado no ecrã"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Show the on-screen keyboard"
+msgstr "Mostrar o teclado no ecrã"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid "Repair"
+msgstr "Reparar"
+
+#: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
+msgid ""
+"Opens only the Control Center, to fix the system when the desktop does not "
+"start."
+msgstr ""
+"Abre apenas a Central de Controle, para reparar o sistema quando o ambiente "
+"de trabalho não arranca."
