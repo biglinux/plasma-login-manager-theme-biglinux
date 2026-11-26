@@ -101,7 +101,9 @@ Breeze.SessionManagementScreen {
                     readonly property real notchX: Math.round(width * 0.36)
                     readonly property real notchY: Math.round(height * 0.36)
 
-                    layer.enabled: true
+                    // Qt Quick's software renderer draws no effects: there the key
+                    // goes without its shadow rather than not at all.
+                    layer.enabled: !screen.softwareRendering
                     layer.effect: MultiEffect {
                         shadowEnabled: true
                         shadowColor: "black"
@@ -439,7 +441,7 @@ Breeze.SessionManagementScreen {
                 anchors.fill: parent
                 radius: Kirigami.Units.cornerRadius * 3
                 visible: false
-                layer.enabled: true
+                layer.enabled: screen.cardBlur
                 layer.textureSize: Qt.size(width / 2, height / 2)
             }
 
