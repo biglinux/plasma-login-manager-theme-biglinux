@@ -1,0 +1,11 @@
+[Unit]
+Description=Login screen wallpaper
+# System accounts, the greeter's among them, have no desktop.
+ConditionUser=!@system
+
+[Path]
+PathModified=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+Unit=plasma-login-wallpaper.service
+
+[Install]
+WantedBy=default.target

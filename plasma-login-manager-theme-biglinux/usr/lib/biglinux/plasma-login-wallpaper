@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run in each desktop user's session: leaves the user's Plasma wallpaper where
+# the login screen takes the last user's from (plasma-login-wallpaper-pick).
+
+target=/var/lib/biglinux/plasma-login-wallpapers/$UID
+
+image=$(grep -m1 -Po '(?<=^Image=).*' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc")
+image=${image//[\";]/}
+if [[ $image == file://* ]]; then
+    # Qt keeps %, # and ? percent-encoded in a file URL.
+    image=${image#file://}
+    image=${image//\\/\\\\}
+    printf -v image '%b' "${image//%/\\x}"
+fi
+# A wallpaper package holds one image per resolution; take the largest file.
+if [[ -d $image ]]; then
+    image=$(ls -S "$image"/contents/images/* 2>/dev/null | head -n1)
+fi
+# A plain color or a slideshow has no image.
+[[ -f $image ]] || exit 0
+cmp -s "$image" "$target" && exit 0
+
+# Replaced whole, so the login screen never takes half a copy.
+staged=$(mktemp "${target%/*}/.$UID.XXXXXX") || exit 0
+if cp "$image" "$staged" && chmod 644 "$staged" && mv -f "$staged" "$target"; then
+    exit 0
+fi
+rm -f "$staged"

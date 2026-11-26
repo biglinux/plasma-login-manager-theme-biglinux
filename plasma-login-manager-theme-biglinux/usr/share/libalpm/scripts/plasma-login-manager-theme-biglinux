@@ -1,0 +1,20 @@
+#!/bin/sh
+# The BigLinux colors, Plasma style and keyboard settings for the greeter's
+# account, then the check that the theme loads on the installed versions.
+# The files are copied as the account, into its home under /var/lib, so a
+# link the account placed there cannot point root at another file.
+
+home=$(getent passwd plasmalogin | cut -d: -f6)
+case $home in
+/var/lib/?*)
+    if [ -d "$home" ]; then
+        # shellcheck disable=SC2016 # $1 is the inner shell's argument.
+        setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups \
+            sh -c 'mkdir -p "$1/.config" &&
+                cp -f /usr/share/biglinux/themes/biglinux-dark/.config/kdeglobals /usr/share/biglinux/themes/biglinux-dark/.config/plasmarc /etc/skel/.config/kcminputrc "$1/.config/"' \
+            sh "$home"
+    fi
+    ;;
+esac
+
+exec /usr/lib/biglinux/plasma-login-greeter --check

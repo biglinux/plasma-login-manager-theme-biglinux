@@ -1,0 +1,16 @@
+post_install() {
+	systemctl --global enable plasma-login-wallpaper.path plasma-login-wallpaper.service
+}
+
+post_upgrade() {
+	post_install
+}
+
+pre_remove() {
+	systemctl --global disable plasma-login-wallpaper.path plasma-login-wallpaper.service
+}
+
+post_remove() {
+	# The versions the theme loaded on; without the package, nothing reads it.
+	rm -f /var/lib/biglinux/plasma-login-theme-checked
+}

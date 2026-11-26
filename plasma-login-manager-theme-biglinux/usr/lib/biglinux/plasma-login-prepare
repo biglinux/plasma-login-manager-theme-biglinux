@@ -1,0 +1,33 @@
+#!/bin/bash
+# Run as root by plasmalogin.service before the greeter starts: the greeter
+# turns NumLock on when the last user to log in has Plasma turn it on.
+#
+# Every file read here belongs to an account that can replace it with a FIFO,
+# a device or a link: each is read as its owner, without blocking (grep -D
+# skip) and with a time limit, so it can neither hang the login screen's start
+# nor point root at another file.
+
+state=/var/lib/plasmalogin/.local/state/plasma-login-greeterstaterc
+greeter_config=/var/lib/plasmalogin/.config/kcminputrc
+
+as_greeter() {
+    timeout 5 setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups "$@"
+}
+
+last_user=$(as_greeter grep -D skip -m1 -oP '(?<=^LastLoggedInUser=).*' -- "$state")
+user_on=false
+if [[ -n $last_user ]] && IFS=: read -r _ _ uid gid _ home _ < <(getent passwd -- "$last_user") && ((uid >= 1000)) &&
+    timeout 5 setpriv --reuid="$uid" --regid="$gid" --clear-groups grep -D skip -qi 'NumLock=0' -- "$home/.config/kcminputrc"; then
+    user_on=true
+fi
+
+# In kcminputrc, NumLock=0 turns it on, 1 off, and an empty value leaves it.
+if $user_on; then
+    if as_greeter grep -D skip -q 'NumLock=' -- "$greeter_config"; then
+        as_greeter sed -i 's|NumLock=1|NumLock=0|g' -- "$greeter_config"
+    else
+        printf '[Keyboard]\nNumLock=0\n' | as_greeter tee -a -- "$greeter_config" >/dev/null
+    fi
+elif as_greeter grep -D skip -q 'NumLock=' -- "$greeter_config"; then
+    as_greeter sed -i 's|NumLock=1|NumLock=|g' -- "$greeter_config"
+fi

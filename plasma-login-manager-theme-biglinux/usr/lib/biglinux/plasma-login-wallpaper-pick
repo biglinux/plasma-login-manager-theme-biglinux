@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run as the greeter's account each time the login screen appears, before the
+# wallpaper and the greeter start: takes the wallpaper the last user to log in
+# left, or the package's own, into the account's home.
+#
+# The shared directory lets any account create a file there, so only a regular
+# file owned by that user and under 64 MiB is taken, read without following a
+# link or waiting on a FIFO.
+
+shared=/var/lib/biglinux/plasma-login-wallpapers
+out=$HOME/biglinux-wallpaper
+fallback=/usr/share/biglinux/plasma-login/wallpaper/image.png
+state=$HOME/.local/state/plasma-login-greeterstaterc
+
+user=$(grep -m1 -oP '(?<=^LastLoggedInUser=).*' -- "$state" 2>/dev/null)
+uid=
+[[ -n $user ]] && uid=$(getent passwd -- "$user" | cut -d: -f3)
+source=$fallback
+if [[ $uid =~ ^[0-9]+$ ]]; then
+    candidate=$shared/$uid
+    if [[ -f $candidate && ! -L $candidate ]] &&
+        read -r owner size < <(stat -c '%u %s' -- "$candidate") &&
+        ((owner == uid && size > 0 && size <= 64 * 1024 * 1024)); then
+        source=$candidate
+    fi
+fi
+
+if timeout 5 dd if="$source" of="$out.new" iflag=nofollow,nonblock bs=1M count=64 status=none; then
+    mv -f -- "$out.new" "$out"
+else
+    rm -f -- "$out.new"
+    cp -f -- "$fallback" "$out"
+fi

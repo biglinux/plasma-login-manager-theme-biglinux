@@ -1,0 +1,11 @@
+[Unit]
+Description=Take the last user's wallpaper for the login screen
+# Only the greeter's user manager starts the login screen.
+ConditionUser=plasmalogin
+Before=plasma-wallpaper.service plasma-login.service
+
+[Service]
+Type=oneshot
+# The login screen waits for this; a stuck copy must not hold it.
+TimeoutStartSec=15
+ExecStart=/usr/lib/biglinux/plasma-login-wallpaper-pick

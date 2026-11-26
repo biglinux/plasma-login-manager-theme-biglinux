@@ -1,0 +1,74 @@
+#!/bin/bash
+# Starts Plasma's login greeter with the BigLinux look: a QML module that takes
+# the place of org.kde.breeze.components in this process only. The module is
+# used only on the package versions where --check loaded it without a QML
+# error, so an update that breaks it shows Plasma's own login screen instead of
+# an empty one. The versions that passed are kept in $stamp.
+
+module_path=/usr/share/biglinux/plasma-login/qml
+stamp=/var/lib/biglinux/plasma-login-theme-checked
+greeter=/usr/lib/plasma-login-greeter
+# The packages whose QML the module builds on; the pacman hook lists them too.
+packages=(plasma-login-manager plasma-workspace libplasma kirigami qt6-declarative plasma-login-manager-theme-biglinux)
+
+if [[ $1 != --check ]]; then
+    if [[ -r $stamp && $(<"$stamp") == "$(pacman -Q "${packages[@]}" 2>/dev/null)" ]]; then
+        QML_IMPORT_PATH=$module_path${QML_IMPORT_PATH:+:$QML_IMPORT_PATH} "$greeter" "$@"
+        status=$?
+        # The check runs offscreen; a crash only the real compositor or GPU
+        # brings out (SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV) falls back to
+        # Plasma's own look rather than a login screen that keeps dying.
+        case $status in
+        132 | 134 | 135 | 136 | 139) exec "$greeter" "$@" ;;
+        esac
+        exit "$status"
+    fi
+    exec "$greeter" "$@"
+fi
+
+# --check runs from the pacman hook, as root. The greeter's test mode builds the
+# whole login form against a mock backend, offscreen, as the greeter's account,
+# with no way to gain privileges (the theme's helper scripts call sudo).
+rm -f "$stamp"
+[[ -x $greeter ]] && id -u plasmalogin >/dev/null 2>&1 || exit 0
+
+# The log stays in this root-owned directory; the account gets only a home
+# below it, so it cannot redirect what root writes.
+work=$(mktemp -d) || exit 0
+trap 'rm -rf "$work"' EXIT
+chmod 711 "$work"
+install -d -o plasmalogin -g plasmalogin -m 700 "$work/home"
+log=$work/greeter.log
+
+check_once() {
+    local pid tenths
+    setsid setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups --no-new-privs \
+        env -i PATH=/usr/bin HOME="$work/home" XDG_RUNTIME_DIR="$work/home" QT_QPA_PLATFORM=offscreen \
+        QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES='*.warning=true;qml.info=true;js.info=true' \
+        QML_IMPORT_PATH="$module_path" "$greeter" --test >"$log" 2>&1 &
+    pid=$!
+    for ((tenths = 0; tenths < 150; tenths++)); do
+        grep -q 'biglinux-login-theme: loaded' "$log" && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    # The fields are restyled on the event loop's next turn after the marker.
+    sleep 0.3
+    kill "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    # Every QML error or warning starts with the URL of the file that raised it.
+    grep -q 'biglinux-login-theme: loaded' "$log" && ! grep -qE '^(qrc|file):' "$log"
+}
+
+# One retry: the hook runs at the busy end of an upgrade, where a slow start can
+# miss the limit once.
+if check_once || check_once; then
+    install -d /var/lib/biglinux
+    pacman -Q "${packages[@]}" 2>/dev/null >"$stamp"
+    echo "BigLinux login screen theme checked"
+else
+    echo "BigLinux login screen theme left off: it does not load on these package versions" >&2
+    # The log is the greeter account's writing: its control characters stay
+    # out of root's terminal.
+    grep -E '^(qrc|file):' "$log" | head -5 | LC_ALL=C tr -d '\000-\010\013-\037\177' >&2
+fi

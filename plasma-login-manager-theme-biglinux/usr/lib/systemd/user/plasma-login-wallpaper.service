@@ -1,0 +1,14 @@
+[Unit]
+Description=Copy the wallpaper to the login screen
+ConditionUser=!@system
+# Plasma writes its settings several times per change; a start limit would fail
+# the path unit and end the sync for the session.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/biglinux/plasma-login-wallpaper
+
+# Also once per login, for a wallpaper chosen before this was installed.
+[Install]
+WantedBy=default.target

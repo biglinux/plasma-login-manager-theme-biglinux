@@ -1,0 +1,15 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = plasma-login-manager
+Target = plasma-workspace
+Target = libplasma
+Target = kirigami
+Target = qt6-declarative
+Target = plasma-login-manager-theme-biglinux
+
+[Action]
+Description = Preparing the BigLinux login screen...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/plasma-login-manager-theme-biglinux
