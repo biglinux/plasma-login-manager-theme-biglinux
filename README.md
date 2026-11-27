@@ -42,3 +42,8 @@ sed -i 's/charset=CHARSET/charset=UTF-8/' locale/plasma-login-manager-theme-bigl
 msggrep -v --msgid -F -e 'Login Failed' -e 'Caps Lock is on' \
     -o locale/plasma-login-manager-theme-biglinux.pot locale/plasma-login-manager-theme-biglinux.pot
 ```
+
+## License
+
+GPL-2.0-or-later, the license of Plasma Login (see `LICENSE`). The QML files
+adapted from Breeze keep their LGPL-2.0-or-later headers.
