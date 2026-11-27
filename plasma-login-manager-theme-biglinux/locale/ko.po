@@ -19,8 +19,8 @@ msgid "Desktop: %1"
 msgstr "데스크톱 세션: %1"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
-msgid "Repair mode: type your password to open the Control Center."
-msgstr "복구 모드: 제어 센터를 열려면 암호를 입력하십시오."
+msgid "Repair mode: type your password to open System Recovery."
+msgstr "복구 모드: 시스템 복구를 열려면 암호를 입력하십시오."
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid "Cancel"
@@ -54,4 +54,5 @@ msgstr "복구"
 msgid ""
 "Opens only the Control Center, to fix the system when the desktop does not "
 "start."
-msgstr "데스크톱이 시작되지 않을 때 시스템을 복구할 수 있도록 제어 센터만 엽니다."
+msgstr ""
+"데스크톱이 시작되지 않을 때 시스템을 복구할 수 있도록 제어 센터만 엽니다."

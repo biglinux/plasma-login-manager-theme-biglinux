@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma-login-manager-theme-biglinux\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:29-0300\n"
+"POT-Creation-Date: 2026-11-27 01:32-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgid "Desktop: %1"
 msgstr ""
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
-msgid "Repair mode: type your password to open the Control Center."
+msgid "Repair mode: type your password to open System Recovery."
 msgstr ""
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml

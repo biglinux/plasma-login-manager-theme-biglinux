@@ -26,7 +26,7 @@ reaches the originals.
 - `usr/lib/biglinux/plasma-login-prepare`: turns NumLock on in the greeter when
   the last user to log in has Plasma turn it on.
 
-Repair opens only the Control Center (`bigcontrolcenter`), to fix a system
+Repair opens System Recovery (`big-recovery`), to fix a system
 whose desktop no longer starts; it is never kept as the next login's session.
 
 The strings use the `plasma-login-manager-theme-biglinux` gettext domain; the

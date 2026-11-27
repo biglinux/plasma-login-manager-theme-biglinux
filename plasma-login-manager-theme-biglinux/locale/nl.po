@@ -19,8 +19,8 @@ msgid "Desktop: %1"
 msgstr "Bureaubladsessie: %1"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
-msgid "Repair mode: type your password to open the Control Center."
-msgstr "Reparatiemodus: typ uw wachtwoord om het Bedieningspaneel te openen."
+msgid "Repair mode: type your password to open System Recovery."
+msgstr "Reparatiemodus: typ uw wachtwoord om Systeemherstel te openen."
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid "Cancel"

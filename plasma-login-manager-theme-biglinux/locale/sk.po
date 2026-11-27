@@ -19,8 +19,8 @@ msgid "Desktop: %1"
 msgstr "Sedenie plochy: %1"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
-msgid "Repair mode: type your password to open the Control Center."
-msgstr "Režim opravy: zadajte heslo na otvorenie Ovládacieho centra."
+msgid "Repair mode: type your password to open System Recovery."
+msgstr "Režim opravy: zadajte heslo na otvorenie Obnovy systému."
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid "Cancel"

@@ -339,7 +339,7 @@ Breeze.SessionManagementScreen {
                 spacing: Kirigami.Units.smallSpacing
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
-                    text: i18nd("plasma-login-manager-theme-biglinux", "Repair mode: type your password to open the Control Center.")
+                    text: i18nd("plasma-login-manager-theme-biglinux", "Repair mode: type your password to open System Recovery.")
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.StaticText
                 }
@@ -754,7 +754,7 @@ Breeze.SessionManagementScreen {
 
     // The Control Center session (bigcontrolcenter): reached through "Repair
     // the system" only, and never kept as the session of the next login.
-    readonly property string repairSessionFile: "bigcontrolcenter.desktop"
+    readonly property string repairSessionFile: "big-recovery.desktop"
     readonly property string repairDescription: i18nd("plasma-login-manager-theme-biglinux", "Opens only the Control Center, to fix the system when the desktop does not start.")
     property int repairSessionIndex: -1
     property var desktopSessions: []
