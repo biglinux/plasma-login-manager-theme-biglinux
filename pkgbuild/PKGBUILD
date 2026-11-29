@@ -7,7 +7,8 @@ arch=('any')
 license=('GPL-2.0-or-later' 'LGPL-2.0-or-later')
 url="https://github.com/biglinux/plasma-login-manager-theme-biglinux"
 pkgdesc="BigLinux look for the Plasma Login screen"
-depends=('plasma-login-manager' 'plasma-workspace' 'plasma-keyboard' 'big-recovery')
+depends=('plasma-login-manager' 'plasma-workspace' 'plasma-keyboard')
+optdepends=('big-recovery: the Repair button, which opens System Recovery')
 source=("git+https://github.com/biglinux/plasma-login-manager-theme-biglinux.git")
 md5sums=(SKIP)
 if [ -e "${pkgname}.install" ];then

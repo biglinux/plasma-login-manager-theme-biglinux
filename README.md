@@ -28,6 +28,7 @@ reaches the originals.
 
 Repair opens System Recovery (`big-recovery`), to fix a system
 whose desktop no longer starts; it is never kept as the next login's session.
+Without `big-recovery` installed, the button is not shown.
 
 The strings use the `plasma-login-manager-theme-biglinux` gettext domain; the
 two in the `plasma_login` domain belong to Plasma Login and stay out of the
