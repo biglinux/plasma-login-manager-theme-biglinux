@@ -1,5 +1,5 @@
 post_install() {
-	systemctl --global enable plasma-login-wallpaper.path plasma-login-wallpaper.service
+	systemctl --global enable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
 
 post_upgrade() {
@@ -7,7 +7,7 @@ post_upgrade() {
 }
 
 pre_remove() {
-	systemctl --global disable plasma-login-wallpaper.path plasma-login-wallpaper.service
+	systemctl --global disable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
 
 post_remove() {
