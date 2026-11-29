@@ -32,22 +32,26 @@ fi
 rm -f "$stamp"
 [[ -x $greeter ]] && id -u plasmalogin >/dev/null 2>&1 || exit 0
 
-# The log stays in this root-owned directory; the account gets only a home
+# The logs stay in this root-owned directory; the account gets only a home
 # below it, so it cannot redirect what root writes.
 work=$(mktemp -d) || exit 0
 trap 'rm -rf "$work"' EXIT
 chmod 711 "$work"
 install -d -o plasmalogin -g plasmalogin -m 700 "$work/home"
-log=$work/greeter.log
 
-check_once() {
-    local pid tenths
+# Runs the greeter's test mode, with the module when one is given, until the
+# theme's marker or for at most the given tenths of a second; prints how many
+# tenths it waited.
+run_test() {
+    local log=$1 module=$2 limit=$3 pid tenths
+    local -a import=()
+    [[ -n $module ]] && import=(QML_IMPORT_PATH="$module")
     setsid setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups --no-new-privs \
         env -i PATH=/usr/bin HOME="$work/home" XDG_RUNTIME_DIR="$work/home" QT_QPA_PLATFORM=offscreen \
         QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES='*.warning=true;qml.info=true;js.info=true' \
-        QML_IMPORT_PATH="$module_path" "$greeter" --test >"$log" 2>&1 &
+        "${import[@]}" "$greeter" --test >"$log" 2>&1 &
     pid=$!
-    for ((tenths = 0; tenths < 150; tenths++)); do
+    for ((tenths = 0; tenths < limit; tenths++)); do
         grep -q 'biglinux-login-theme: loaded' "$log" && break
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.1
@@ -56,8 +60,23 @@ check_once() {
     sleep 0.3
     kill "$pid" 2>/dev/null
     wait "$pid" 2>/dev/null
-    # Every QML error or warning starts with the URL of the file that raised it.
-    grep -q 'biglinux-login-theme: loaded' "$log" && ! grep -qE '^(qrc|file):' "$log"
+    echo "$tenths"
+}
+
+# The QML errors and warnings the theme adds: each starts with the URL of the
+# file that raised it, and Plasma's own look, run for as long, raises some by
+# itself.
+new_errors() {
+    comm -23 <(grep -E '^(qrc|file):' "$work/theme.log" | sort -u) \
+        <(grep -E '^(qrc|file):' "$work/plain.log" | sort -u)
+}
+
+check_once() {
+    local tenths
+    tenths=$(run_test "$work/theme.log" "$module_path" 150)
+    grep -q 'biglinux-login-theme: loaded' "$work/theme.log" || return 1
+    run_test "$work/plain.log" "" $((tenths + 10)) >/dev/null
+    [[ -z $(new_errors) ]]
 }
 
 # One retry: the hook runs at the busy end of an upgrade, where a slow start can
@@ -68,7 +87,7 @@ if check_once || check_once; then
     echo "BigLinux login screen theme checked"
 else
     echo "BigLinux login screen theme left off: it does not load on these package versions" >&2
-    # The log is the greeter account's writing: its control characters stay
+    # The logs are the greeter account's writing: their control characters stay
     # out of root's terminal.
-    grep -E '^(qrc|file):' "$log" | head -5 | LC_ALL=C tr -d '\000-\010\013-\037\177' >&2
+    new_errors | head -5 | LC_ALL=C tr -d '\000-\010\013-\037\177' >&2
 fi
