@@ -758,8 +758,7 @@ Breeze.SessionManagementScreen {
     readonly property string repairDescription: i18nd("plasma-login-manager-theme-biglinux", "Opens System Recovery, to fix the system when the desktop does not start.")
     property int repairSessionIndex: -1
     property var desktopSessions: []
-    property bool repairMode: false
-    property int sessionBeforeRepair: -1
+    readonly property bool repairMode: RepairState.active
 
     function readSessions() {
         const model = PlasmaLogin.SessionModel;
@@ -780,27 +779,38 @@ Breeze.SessionManagementScreen {
             }
         }
         desktopSessions = sessions;
-        leaveRepairSession();
+        applyRepairSession();
     }
 
-    // A login that went to the Control Center before this theme existed left
-    // it as the user's session; the desktop comes back first.
-    function leaveRepairSession() {
-        if (!repairMode && repairSessionIndex >= 0 && PlasmaLogin.GreeterState.sessionIndex === repairSessionIndex && desktopSessions.length > 0) {
+    // System Recovery is reached through Repair only. In repair mode, a
+    // session chosen meanwhile (another user's last one) becomes the session
+    // to return to; otherwise a user whose last login went to System Recovery
+    // gets the desktop back.
+    function applyRepairSession() {
+        if (repairSessionIndex < 0) {
+            return;
+        }
+        const current = PlasmaLogin.GreeterState.sessionIndex;
+        if (RepairState.active) {
+            if (current !== repairSessionIndex) {
+                RepairState.sessionBefore = current;
+                PlasmaLogin.GreeterState.sessionIndex = repairSessionIndex;
+            }
+        } else if (current === repairSessionIndex && desktopSessions.length > 0) {
             PlasmaLogin.GreeterState.sessionIndex = desktopSessions[0].index;
         }
     }
 
     function enterRepairMode() {
-        sessionBeforeRepair = PlasmaLogin.GreeterState.sessionIndex;
-        repairMode = true;
+        RepairState.sessionBefore = PlasmaLogin.GreeterState.sessionIndex;
+        RepairState.active = true;
         PlasmaLogin.GreeterState.sessionIndex = repairSessionIndex;
         screen.mainPasswordBox?.forceActiveFocus();
     }
 
     function leaveRepairMode() {
-        repairMode = false;
-        PlasmaLogin.GreeterState.sessionIndex = sessionBeforeRepair;
+        RepairState.active = false;
+        PlasmaLogin.GreeterState.sessionIndex = RepairState.sessionBefore;
         screen.mainPasswordBox?.forceActiveFocus();
     }
 
@@ -815,14 +825,14 @@ Breeze.SessionManagementScreen {
     readonly property Connections greeterStateWatch: Connections {
         target: PlasmaLogin.GreeterState
         function onSessionIndexChanged() {
-            screen.leaveRepairSession();
+            screen.applyRepairSession();
         }
-        // The login starts the Control Center, but the desktop is what gets
+        // The login starts System Recovery, but the desktop is what gets
         // remembered for the next one.
         function onLastLoggedInSessionChanged() {
-            if (screen.repairMode && PlasmaLogin.GreeterState.lastLoggedInSession === screen.repairSessionFile) {
+            if (RepairState.active && PlasmaLogin.GreeterState.lastLoggedInSession === screen.repairSessionFile) {
                 const model = PlasmaLogin.SessionModel;
-                PlasmaLogin.GreeterState.lastLoggedInSession = model.data(model.index(screen.sessionBeforeRepair, 0), model.FileNameRole);
+                PlasmaLogin.GreeterState.lastLoggedInSession = model.data(model.index(RepairState.sessionBefore, 0), model.FileNameRole);
             }
         }
     }
@@ -904,7 +914,7 @@ Breeze.SessionManagementScreen {
             noticeDecoration.createObject(label);
         }
         for (const combo of combos) {
-            // Plasma's list holds every session, the Control Center among
+            // Plasma's list holds every session, System Recovery among
             // them; ours holds the desktops only and shows when there is a
             // choice to make.
             combo.visible = false;

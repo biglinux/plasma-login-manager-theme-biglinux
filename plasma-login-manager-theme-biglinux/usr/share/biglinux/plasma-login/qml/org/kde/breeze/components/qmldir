@@ -8,3 +8,4 @@ SessionManagementScreen 254.0 SessionManagementScreen.qml
 UserDelegate 254.0 UserDelegate.qml
 UserList 254.0 UserList.qml
 WallpaperFader 254.0 WallpaperFader.qml
+singleton RepairState 254.0 RepairState.qml
