@@ -9,7 +9,7 @@
 
 shared=/var/lib/biglinux/plasma-login-wallpapers
 out=$HOME/biglinux-wallpaper
-fallback=/usr/share/biglinux/plasma-login/wallpaper/image.png
+fallback=/usr/share/biglinux/plasma-login/wallpaper/image.avif
 state=$HOME/.local/state/plasma-login-greeterstaterc
 
 user=$(grep -m1 -oP '(?<=^LastLoggedInUser=).*' -- "$state" 2>/dev/null)
