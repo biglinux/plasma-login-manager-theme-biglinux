@@ -792,7 +792,7 @@ Breeze.SessionManagementScreen {
         }
         const current = PlasmaLogin.GreeterState.sessionIndex;
         if (RepairState.active) {
-            if (current !== repairSessionIndex) {
+            if (current >= 0 && current !== repairSessionIndex) {
                 RepairState.sessionBefore = current;
                 PlasmaLogin.GreeterState.sessionIndex = repairSessionIndex;
             }
