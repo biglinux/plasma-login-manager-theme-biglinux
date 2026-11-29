@@ -24,10 +24,10 @@ fi
 # In kcminputrc, NumLock=0 turns it on, 1 off, and an empty value leaves it.
 if $user_on; then
     if as_greeter grep -D skip -q 'NumLock=' -- "$greeter_config"; then
-        as_greeter sed -i 's|NumLock=1|NumLock=0|g' -- "$greeter_config"
+        as_greeter sed -i 's|^NumLock=.*|NumLock=0|' -- "$greeter_config"
     else
         printf '[Keyboard]\nNumLock=0\n' | as_greeter tee -a -- "$greeter_config" >/dev/null
     fi
 elif as_greeter grep -D skip -q 'NumLock=' -- "$greeter_config"; then
-    as_greeter sed -i 's|NumLock=1|NumLock=|g' -- "$greeter_config"
+    as_greeter sed -i 's|^NumLock=.*|NumLock=|' -- "$greeter_config"
 fi
