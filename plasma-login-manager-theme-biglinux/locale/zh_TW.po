@@ -52,6 +52,5 @@ msgstr "修復"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
-msgstr "只開啟控制中心，以便在桌面無法啟動時修復系統。"
+"Opens System Recovery, to fix the system when the desktop does not start."
+msgstr "開啟系統復原，以便在桌面無法啟動時修復系統。"

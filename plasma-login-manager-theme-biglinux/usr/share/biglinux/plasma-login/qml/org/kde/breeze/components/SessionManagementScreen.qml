@@ -752,10 +752,10 @@ Breeze.SessionManagementScreen {
         }
     }
 
-    // The Control Center session (bigcontrolcenter): reached through "Repair
-    // the system" only, and never kept as the session of the next login.
+    // System Recovery's session (big-recovery): reached through Repair only,
+    // and never kept as the session of the next login.
     readonly property string repairSessionFile: "big-recovery.desktop"
-    readonly property string repairDescription: i18nd("plasma-login-manager-theme-biglinux", "Opens only the Control Center, to fix the system when the desktop does not start.")
+    readonly property string repairDescription: i18nd("plasma-login-manager-theme-biglinux", "Opens System Recovery, to fix the system when the desktop does not start.")
     property int repairSessionIndex: -1
     property var desktopSessions: []
     property bool repairMode: false

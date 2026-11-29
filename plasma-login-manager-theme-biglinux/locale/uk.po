@@ -53,8 +53,7 @@ msgstr "Відновити"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
+"Opens System Recovery, to fix the system when the desktop does not start."
 msgstr ""
-"Відкриває лише Центр управління, щоб відновити систему, коли стільниця не "
+"Відкриває Відновлення системи, щоб виправити систему, коли стільниця не "
 "запускається."

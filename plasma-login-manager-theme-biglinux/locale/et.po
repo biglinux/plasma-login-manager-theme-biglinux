@@ -52,7 +52,5 @@ msgstr "Paranda"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
-msgstr ""
-"Avab ainult Juhtimiskeskuse, et süsteemi parandada, kui töölaud ei käivitu."
+"Opens System Recovery, to fix the system when the desktop does not start."
+msgstr "Avab süsteemitaaste, et süsteemi parandada, kui töölaud ei käivitu."

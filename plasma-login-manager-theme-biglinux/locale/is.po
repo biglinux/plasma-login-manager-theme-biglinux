@@ -53,7 +53,6 @@ msgstr "Gera við"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
+"Opens System Recovery, to fix the system when the desktop does not start."
 msgstr ""
-"Opnar aðeins Stjórnstöð, til að gera við kerfið þegar skjáborðið ræsist ekki."
+"Opnar Kerfisendurheimt, til að gera við kerfið þegar skjáborðið ræsist ekki."

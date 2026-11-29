@@ -52,7 +52,5 @@ msgstr "Opraviť"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
-msgstr ""
-"Otvorí iba Ovládacie centrum na opravu systému, keď sa plocha nespustí."
+"Opens System Recovery, to fix the system when the desktop does not start."
+msgstr "Otvorí Obnovu systému na opravu systému, keď sa plocha nespustí."

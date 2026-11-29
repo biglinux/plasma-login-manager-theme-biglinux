@@ -52,8 +52,5 @@ msgstr "Onar"
 
 #: usr/share/biglinux/plasma-login/qml/org/kde/breeze/components/SessionManagementScreen.qml
 msgid ""
-"Opens only the Control Center, to fix the system when the desktop does not "
-"start."
-msgstr ""
-"Masaüstü başlamadığında sistemi onarmak için yalnızca Kontrol Merkezi'ni "
-"açar."
+"Opens System Recovery, to fix the system when the desktop does not start."
+msgstr "Masaüstü başlamadığında sistemi onarmak için Sistem Kurtarma'yı açar."
