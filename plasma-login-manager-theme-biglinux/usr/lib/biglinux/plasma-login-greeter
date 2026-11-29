@@ -28,7 +28,7 @@ fi
 
 # --check runs from the pacman hook, as root. The greeter's test mode builds the
 # whole login form against a mock backend, offscreen, as the greeter's account,
-# with no way to gain privileges (the theme's helper scripts call sudo).
+# with no way to gain privileges.
 rm -f "$stamp"
 [[ -x $greeter ]] && id -u plasmalogin >/dev/null 2>&1 || exit 0
 
@@ -58,7 +58,8 @@ run_test() {
     done
     # The fields are restyled on the event loop's next turn after the marker.
     sleep 0.3
-    kill "$pid" 2>/dev/null
+    # SIGKILL: a test greeter that ignored SIGTERM would hold the transaction.
+    kill -KILL "$pid" 2>/dev/null
     wait "$pid" 2>/dev/null
     echo "$tenths"
 }

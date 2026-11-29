@@ -22,7 +22,7 @@ cmp -s "$image" "$target" && exit 0
 
 # Replaced whole, so the login screen never takes half a copy.
 staged=$(mktemp "${target%/*}/.$UID.XXXXXX") || exit 0
-if cp "$image" "$staged" && chmod 644 "$staged" && mv -f "$staged" "$target"; then
+if cp "$image" "$staged" && chmod 644 "$staged" && mv -fT "$staged" "$target"; then
     exit 0
 fi
 rm -f "$staged"
