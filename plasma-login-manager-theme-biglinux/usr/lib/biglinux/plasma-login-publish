@@ -1,0 +1,78 @@
+#!/bin/bash
+# biglinux-plasma-login-wallpaper@.service, as root, once per connection to
+# biglinux-plasma-login-wallpaper.socket: stores the connecting account's
+# NumLock choice and wallpaper in the greeter's home, where
+# plasma-login-wallpaper-pick takes the last user's at each login screen.
+#
+# The account comes from the instance name, whose last field systemd fills from
+# the connection's peer credentials. The session sends what it publishes over
+# the connection (stdin): one byte, 1 for NumLock on, then the wallpaper PPM or
+# nothing. Root opens none of the account's files, caps how much it reads, and
+# hands the greeter a PPM only when its header and exact size check out. It
+# answers "published" (stdout) once both are stored.
+
+export LC_ALL=C
+set -o pipefail
+
+max_width=3840
+max_height=2160
+# The NumLock byte and the largest valid PPM, 3840 x 2160 x 3 bytes and its
+# header, plus one byte so that a longer message is caught.
+max_bytes=$((1 + max_width * max_height * 3 + 20 + 1))
+greeter_dir=/var/lib/plasmalogin/biglinux-wallpapers
+
+uid=${1##*-}
+[[ $uid == +([0-9]) ]] && ((uid >= 1000 && uid <= 60000)) || exit 0
+IFS=: read -r _ _ account_uid _ < <(getent passwd -- "$uid") || exit 0
+[[ $account_uid == "$uid" ]] || exit 0
+
+work=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$work"' EXIT
+
+# The connection stays on fd 3 for the answer; the greeter's commands get none.
+head -c "$max_bytes" >"$work/message"
+exec 3>&1 1>/dev/null 0</dev/null
+
+as_greeter() {
+    setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups -- timeout 10 "$@" 3>&-
+}
+
+numlock=0
+[[ $(head -c 1 -- "$work/message") == 1 ]] && numlock=1
+printf '%s\n' "$numlock" >"$work/numlock"
+tail -c +2 -- "$work/message" >"$work/wallpaper.ppm"
+
+# A PPM as plasma-login-wallpaper writes it: "P6", a width and height within the
+# limits, maxval 255, then exactly width * height * 3 bytes. A NUL byte, which
+# read would drop, is turned into one the pattern refuses.
+valid=false
+read -r -N 20 header < <(head -c 20 -- "$work/wallpaper.ppm" | tr '\0' '\1')
+if [[ $header =~ ^P6$'\n'([1-9][0-9]{0,3})' '([1-9][0-9]{0,3})$'\n'255$'\n' ]]; then
+    width=${BASH_REMATCH[1]} height=${BASH_REMATCH[2]}
+    if ((width <= max_width && height <= max_height)) &&
+        (($(stat -c %s -- "$work/wallpaper.ppm") == ${#BASH_REMATCH[0]} + width * height * 3)); then
+        valid=true
+    fi
+fi
+
+# Written by the greeter's account into its home and renamed whole: the greeter
+# never reads half a file, and root never follows a link placed there. The
+# account reads root's copy through stdin, since root's directory is closed to it.
+publish() {
+    local name=$1 file=$2
+    as_greeter cmp -s -- - "$greeter_dir/$name" <"$file" && return 0
+    if ! as_greeter dd of="$greeter_dir/$name.new" status=none <"$file" ||
+        ! as_greeter mv -fT -- "$greeter_dir/$name.new" "$greeter_dir/$name"; then
+        as_greeter rm -f -- "$greeter_dir/$name.new"
+        return 1
+    fi
+}
+
+as_greeter mkdir -p -m 700 -- "$greeter_dir" || exit 1
+publish "$uid.numlock" "$work/numlock" || exit 1
+if $valid; then
+    publish "$uid.ppm" "$work/wallpaper.ppm" || exit 1
+else
+    as_greeter rm -f -- "$greeter_dir/$uid.ppm" || exit 1
+fi
+printf 'published\n' >&3

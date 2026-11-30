@@ -7,6 +7,8 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+# The conversion has its own limits; this bounds the whole run.
+TimeoutStartSec=90
 ExecStart=/usr/lib/biglinux/plasma-login-wallpaper
 
 # Also once per login, for a wallpaper chosen before this was installed.

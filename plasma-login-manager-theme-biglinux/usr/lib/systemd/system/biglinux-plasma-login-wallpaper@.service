@@ -1,0 +1,43 @@
+# Stores the wallpaper and NumLock choice that the account connected to
+# biglinux-plasma-login-wallpaper.socket sends (plasma-login-publish). systemd
+# names each instance <n>-<cookie>-<pid>-<uid>, the UID from the connection's
+# peer credentials. Nothing waits for it: a client that stalls ends it at the
+# time limit.
+[Unit]
+Description=Publish a wallpaper to the login screen
+ConditionPathIsDirectory=/var/lib/plasmalogin
+# Every connection makes an instance: a failed one must not stay loaded.
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/biglinux/plasma-login-publish %i
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=30
+# It reads only the connection and writes the greeter's files as the greeter:
+# it needs only to change identity.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/plasmalogin
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

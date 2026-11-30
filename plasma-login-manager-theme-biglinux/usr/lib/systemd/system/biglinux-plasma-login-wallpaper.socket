@@ -1,0 +1,16 @@
+# Each desktop user's session connects here after converting its wallpaper; the
+# kernel tells systemd who connected, and the instance it starts carries that
+# UID (biglinux-plasma-login-wallpaper@.service). One connection per account at
+# a time.
+[Unit]
+Description=Login screen wallpaper requests
+
+[Socket]
+ListenStream=/run/biglinux-plasma-login-wallpaper.socket
+SocketMode=0666
+Accept=yes
+MaxConnectionsPerSource=1
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

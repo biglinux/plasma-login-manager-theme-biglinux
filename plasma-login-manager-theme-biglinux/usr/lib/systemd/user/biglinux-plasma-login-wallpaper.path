@@ -5,6 +5,7 @@ ConditionUser=!@system
 
 [Path]
 PathModified=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+PathModified=%h/.config/kcminputrc
 Unit=biglinux-plasma-login-wallpaper.service
 
 [Install]

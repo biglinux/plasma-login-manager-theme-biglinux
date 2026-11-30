@@ -1,33 +1,52 @@
 #!/usr/bin/env bash
 # Run as the greeter's account each time the login screen appears, before the
-# wallpaper and the greeter start: takes the wallpaper the last user to log in
-# left, or the package's own, into the account's home.
+# wallpaper and the greeter start: points the login screen at the wallpaper the
+# last user to log in published (plasma-login-publish), or the package's own,
+# and sets NumLock as that user has it.
 #
-# The shared directory lets any account create a file there, so only a regular
-# file owned by that user and under 64 MiB is taken, read without following a
-# link or waiting on a FIFO.
+# Every file read here is in the greeter's own home, written by the publisher
+# as this account after checking it, so nothing here can wait on a user.
 
-shared=/var/lib/biglinux/plasma-login-wallpapers
+dir=$HOME/biglinux-wallpapers
 out=$HOME/biglinux-wallpaper
 fallback=/usr/share/biglinux/plasma-login/wallpaper/image.avif
 state=$HOME/.local/state/plasma-login-greeterstaterc
+config=$HOME/.config/kcminputrc
 
 user=$(grep -m1 -oP '(?<=^LastLoggedInUser=).*' -- "$state" 2>/dev/null)
 uid=
-[[ -n $user ]] && uid=$(getent passwd -- "$user" | cut -d: -f3)
-source=$fallback
-if [[ $uid =~ ^[0-9]+$ ]]; then
-    candidate=$shared/$uid
-    if [[ -f $candidate && ! -L $candidate ]] &&
-        read -r owner size < <(stat -c '%u %s' -- "$candidate") &&
-        ((owner == uid && size > 0 && size <= 64 * 1024 * 1024)); then
-        source=$candidate
-    fi
+# getent takes an all-digit name for a UID: the name must come back as given.
+if [[ -n $user ]] && IFS=: read -r name _ account_uid _ < <(getent passwd -- "$user") && [[ $name == "$user" ]]; then
+    uid=$account_uid
 fi
 
-if timeout 5 dd if="$source" of="$out.new" iflag=nofollow,nonblock bs=1M count=64 status=none; then
-    mv -f -- "$out.new" "$out"
+# Slots of accounts that no longer exist go, so a reused UID starts empty.
+for slot in "$dir"/*.ppm "$dir"/*.numlock; do
+    [[ -e $slot ]] || continue
+    slot_uid=${slot##*/}
+    slot_uid=${slot_uid%%.*}
+    getent passwd -- "$slot_uid" >/dev/null || rm -f -- "$slot"
+done
+
+source=$fallback
+numlock=
+if [[ $uid == +([0-9]) ]]; then
+    [[ -f $dir/$uid.ppm ]] && source=$dir/$uid.ppm
+    [[ -f $dir/$uid.numlock ]] && numlock=$(<"$dir/$uid.numlock")
+fi
+
+# A link renamed over the old one: no copy of a 25 MB image at each login.
+ln -sfn -- "$source" "$out.new" && mv -fT -- "$out.new" "$out"
+
+# In kcminputrc, NumLock=0 turns it on, 1 off, and an empty value leaves it.
+if [[ $numlock == 1 ]]; then
+    value=0
 else
-    rm -f -- "$out.new"
-    cp -f -- "$fallback" "$out"
+    value=
+fi
+if grep -q '^NumLock=' -- "$config" 2>/dev/null; then
+    sed -i "s|^NumLock=.*|NumLock=$value|" -- "$config"
+elif [[ -n $value ]]; then
+    mkdir -p -- "${config%/*}"
+    printf '[Keyboard]\nNumLock=%s\n' "$value" >>"$config"
 fi

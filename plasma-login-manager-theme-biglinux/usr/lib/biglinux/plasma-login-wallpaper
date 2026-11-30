@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Run in each desktop user's session: leaves the user's Plasma wallpaper where
-# the login screen takes the last user's from (plasma-login-wallpaper-pick).
+# Run in each desktop user's session: converts the user's Plasma wallpaper into
+# a plain PPM in the user's own state directory, then connects to
+# biglinux-plasma-login-wallpaper.socket so that root publishes it, and the
+# user's NumLock choice, to the login screen. The login screen then decodes only a
+# format whose header and size root has checked, never the file the user picked.
 
-target=/var/lib/biglinux/plasma-login-wallpapers/$UID
+out=$HOME/.local/state/biglinux/login-wallpaper.ppm
+source_record=$out.source
 
-image=$(grep -m1 -Po '(?<=^Image=).*' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc")
+image=$(grep -s -m1 -Po '(?<=^Image=).*' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc")
 image=${image//[\";]/}
 if [[ $image == file://* ]]; then
     # Qt keeps %, # and ? percent-encoded in a file URL.
@@ -16,13 +20,70 @@ fi
 if [[ -d $image ]]; then
     image=$(ls -S "$image"/contents/images/* 2>/dev/null | head -n1)
 fi
-# A plain color or a slideshow has no image.
-[[ -f $image ]] || exit 0
-cmp -s "$image" "$target" && exit 0
 
-# Replaced whole, so the login screen never takes half a copy.
-staged=$(mktemp "${target%/*}/.$UID.XXXXXX") || exit 0
-if cp "$image" "$staged" && chmod 644 "$staged" && mv -fT "$staged" "$target"; then
-    exit 0
+# The decoder follows the file's first bytes, among the formats Plasma shows as
+# wallpapers: ImageMagick guesses otherwise, and hands PostScript, SVG or office
+# files to programs it starts.
+coder=
+if [[ $image == /* && -f $image ]]; then
+    magic=$(od -An -tx1 -N12 -- "$image" | tr -d ' \n')
+    case $magic in
+    89504e47*) coder=png ;;
+    ffd8ff*) coder=jpeg ;;
+    52494646????????57454250) coder=webp ;;
+    ????????6674797061766966 | ????????6674797061766973) coder=avif ;;
+    ????????6674797068656963 | ????????6674797068656978 | ????????667479706d696631) coder=heic ;;
+    ff0a* | 0000000c4a584c20*) coder=jxl ;;
+    esac
 fi
-rm -f "$staged"
+
+if [[ -z $coder ]]; then
+    # A plain color, a slideshow or another format: the login screen takes its own.
+    rm -f -- "$out" "$source_record"
+else
+    # Plasma writes its settings several times per change; convert once per image.
+    record=$(stat -c '%n %s %Y' -- "$image")
+    if [[ ! -f $out || ! -f $source_record || $(<"$source_record") != "$record" ]] && mkdir -p -- "${out%/*}" &&
+        staged=$(mktemp "$out.XXXXXX"); then
+        # The size matches the largest screen the login screen is drawn for; the
+        # limits keep a huge image from taking the session's memory or time.
+        if timeout 60 magick -limit memory 256MiB -limit map 512MiB -limit disk 1GiB -limit area 128MP \
+            -limit width 16KP -limit height 16KP -limit time 30 \
+            "$coder:${image}[0]" -auto-orient -resize '3840x2160>' -strip -depth 8 -type TrueColor "ppm:$staged" &&
+            mv -fT -- "$staged" "$out"; then
+            printf '%s\n' "$record" >"$source_record"
+        else
+            rm -f -- "$staged"
+        fi
+    fi
+fi
+
+# The publisher gets what is here now over the connection: one byte, 1 for
+# NumLock on, then the PPM or nothing. Sent only when either changed since the
+# publisher last answered that it stored them.
+published=$out.published
+numlock=0
+grep -sqi '^NumLock=0' -- "$HOME/.config/kcminputrc" && numlock=1
+state=
+[[ -f $source_record ]] && state=$(<"$source_record")
+state+=" numlock=$numlock"
+wallpaper=
+[[ -f $source_record && -f $out ]] && wallpaper=$out
+if [[ ! -f $published || $(<"$published") != "$state" ]] &&
+    python3 -I - "$numlock" "$wallpaper" <<'EOF'; then
+import socket
+import sys
+
+numlock, wallpaper = sys.argv[1], sys.argv[2]
+with socket.socket(socket.AF_UNIX) as connection:
+    connection.settimeout(60)
+    connection.connect("/run/biglinux-plasma-login-wallpaper.socket")
+    connection.sendall(numlock.encode())
+    if wallpaper:
+        with open(wallpaper, "rb") as image:
+            connection.sendfile(image)
+    connection.shutdown(socket.SHUT_WR)
+    sys.exit(0 if connection.recv(16) == b"published\n" else 1)
+EOF
+    mkdir -p -- "${published%/*}" && printf '%s\n' "$state" >"$published"
+fi

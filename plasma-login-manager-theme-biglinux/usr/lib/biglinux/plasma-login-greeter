@@ -11,9 +11,42 @@ greeter=/usr/lib/plasma-login-greeter
 # The packages whose QML the module builds on; the pacman hook lists them too.
 packages=(plasma-login-manager plasma-workspace libplasma kirigami qt6-declarative plasma-login-manager-theme-biglinux)
 
+marker='biglinux-login-theme: loaded'
+
 if [[ $1 != --check ]]; then
     if [[ -r $stamp && $(<"$stamp") == "$(pacman -Q "${packages[@]}" 2>/dev/null)" ]]; then
-        QML_IMPORT_PATH=$module_path${QML_IMPORT_PATH:+:$QML_IMPORT_PATH} "$greeter" "$@"
+        # The form prints the marker once it is built. A greeter that has not
+        # printed it in 30 s shows an empty screen: Plasma's own look replaces
+        # it. Its messages still reach the journal through this reader, which
+        # says "ready" at the marker and then only passes them on.
+        coproc reader {
+            while IFS= read -r line; do
+                printf '%s\n' "$line" >&2
+                if [[ $line == *"$marker"* ]]; then
+                    echo ready
+                    exec cat >&2
+                fi
+            done
+        }
+        # Bash closes a coprocess's own descriptors in every child: the greeter
+        # gets a copy.
+        coproc_in=${reader[1]}
+        exec {reader_in}>&"$coproc_in" {reader_out}<&"${reader[0]}"
+        QML_IMPORT_PATH=$module_path${QML_IMPORT_PATH:+:$QML_IMPORT_PATH} QT_FORCE_STDERR_LOGGING=1 \
+            QT_LOGGING_RULES="${QT_LOGGING_RULES:+$QT_LOGGING_RULES;}qml.info=true;js.info=true" \
+            "$greeter" "$@" 2>&"$reader_in" {reader_out}<&- &
+        pid=$!
+        # Only the greeter writes to the reader now: if it dies first, the
+        # reader ends and the read below returns at once.
+        exec {reader_in}>&- {coproc_in}>&-
+        if ! read -r -t 30 -u "$reader_out" state || [[ $state != ready ]]; then
+            kill -KILL "$pid" 2>/dev/null
+            wait "$pid"
+            exec {reader_out}<&-
+            exec "$greeter" "$@"
+        fi
+        exec {reader_out}<&-
+        wait "$pid"
         status=$?
         # The check runs offscreen; a crash only the real compositor or GPU
         # brings out (SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV) falls back to
@@ -41,9 +74,10 @@ install -d -o plasmalogin -g plasmalogin -m 700 "$work/home"
 
 # Runs the greeter's test mode, with the module when one is given, until the
 # theme's marker or for at most the given tenths of a second; prints how many
-# tenths it waited.
+# tenths it waited and whether the greeter was still running when stopped (a
+# test greeter that prints the marker and exits has failed).
 run_test() {
-    local log=$1 module=$2 limit=$3 pid tenths
+    local log=$1 module=$2 limit=$3 pid tenths running=0
     local -a import=()
     [[ -n $module ]] && import=(QML_IMPORT_PATH="$module")
     setsid setpriv --reuid=plasmalogin --regid=plasmalogin --clear-groups --no-new-privs \
@@ -52,16 +86,17 @@ run_test() {
         "${import[@]}" "$greeter" --test >"$log" 2>&1 &
     pid=$!
     for ((tenths = 0; tenths < limit; tenths++)); do
-        grep -q 'biglinux-login-theme: loaded' "$log" && break
+        grep -q -- "$marker" "$log" && break
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.1
     done
     # The fields are restyled on the event loop's next turn after the marker.
     sleep 0.3
+    kill -0 "$pid" 2>/dev/null && running=1
     # SIGKILL: a test greeter that ignored SIGTERM would hold the transaction.
     kill -KILL "$pid" 2>/dev/null
     wait "$pid" 2>/dev/null
-    echo "$tenths"
+    echo "$tenths $running"
 }
 
 # The QML errors and warnings the theme adds: each starts with the URL of the
@@ -73,9 +108,10 @@ new_errors() {
 }
 
 check_once() {
-    local tenths
-    tenths=$(run_test "$work/theme.log" "$module_path" 150)
-    grep -q 'biglinux-login-theme: loaded' "$work/theme.log" || return 1
+    local result tenths running
+    result=$(run_test "$work/theme.log" "$module_path" 150)
+    read -r tenths running <<<"$result"
+    grep -q -- "$marker" "$work/theme.log" && ((running)) || return 1
     run_test "$work/plain.log" "" $((tenths + 10)) >/dev/null
     [[ -z $(new_errors) ]]
 }

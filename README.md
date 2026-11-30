@@ -11,20 +11,34 @@ reaches the originals.
 
 - `usr/share/biglinux/plasma-login/qml`: the module.
 - `usr/lib/biglinux/plasma-login-greeter`: starts the greeter with the module,
-  only on package versions where `--check` loaded it without a QML error;
-  otherwise, and after a crash, Plasma's own look starts instead.
+  only on package versions where `--check` loaded it without a QML error and
+  kept running; otherwise, after a crash, or when the form has not loaded in
+  30 s, Plasma's own look starts instead.
 - `usr/share/libalpm`: after an update of Plasma Login or the Qt and KDE
   packages the module builds on, copies the BigLinux colors to the greeter's
   account and runs that check.
 - `usr/lib/biglinux/plasma-login-wallpaper` with its user units: in each desktop
-  user's session, leaves the user's wallpaper in
-  `/var/lib/biglinux/plasma-login-wallpapers`, named by UID.
+  user's session, converts the user's wallpaper (JPEG, PNG, WebP, AVIF, HEIC or
+  JPEG XL, decoder chosen from the file's first bytes) into a PPM of at most
+  3840x2160 in `~/.local/state/biglinux/login-wallpaper.ppm`; when it or the
+  NumLock choice changed, sends both over `/run/biglinux-plasma-login-wallpaper.socket`.
+- `biglinux-plasma-login-wallpaper.socket` (`Accept=yes`) starts one
+  `biglinux-plasma-login-wallpaper@.service` per connection, its instance named
+  with the caller's UID from the connection's peer credentials, at most one per
+  account at a time. It runs `usr/lib/biglinux/plasma-login-publish` as root:
+  reads the message from the connection, capped, and stores the NumLock choice
+  and, once its header and exact size check out, the PPM in that UID's slot in
+  the greeter's home; then answers. Root opens none of the account's files, and
+  nothing waits for the service, so a client that stalls cannot hold the login
+  screen.
 - `usr/lib/biglinux/plasma-login-wallpaper-pick`: as the greeter's account,
-  each time the login screen appears, takes the last user's wallpaper from
-  there (a regular file that user owns, under 64 MiB) or the package's own. No
-  step runs as root and no file is writable by every account.
-- `usr/lib/biglinux/plasma-login-prepare`: turns NumLock on in the greeter when
-  the last user to log in has Plasma turn it on.
+  each time the login screen appears, points it at the last user's published
+  wallpaper, or the package's own, and sets NumLock; it reads only the greeter's
+  own files.
+
+Checks: `bash tests/publish.test.sh` (the publisher against hostile files and
+instance names). `systemd-exposure.json` pins the publisher's
+`systemd-analyze security` score; a change that raises it needs a new review.
 
 Repair opens System Recovery (`big-recovery`), to fix a system
 whose desktop no longer starts; it is never kept as the next login's session.
