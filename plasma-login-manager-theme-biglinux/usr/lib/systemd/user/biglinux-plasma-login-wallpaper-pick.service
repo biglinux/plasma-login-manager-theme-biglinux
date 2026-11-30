@@ -2,7 +2,8 @@
 Description=Take the last user's wallpaper for the login screen
 # Only the greeter's user manager starts the login screen.
 ConditionUser=plasmalogin
-Before=plasma-wallpaper.service plasma-login.service
+# KWin reads NumLock from kcminputrc once, when it starts.
+Before=plasma-login-kwin_wayland.service plasma-wallpaper.service plasma-login.service
 
 [Service]
 Type=oneshot

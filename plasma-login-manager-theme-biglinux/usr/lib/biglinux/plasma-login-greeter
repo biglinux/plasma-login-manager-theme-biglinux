@@ -63,7 +63,10 @@ fi
 # whole login form against a mock backend, offscreen, as the greeter's account,
 # with no way to gain privileges.
 rm -f "$stamp"
-[[ -x $greeter ]] && id -u plasmalogin >/dev/null 2>&1 || exit 0
+if [[ ! -x $greeter ]] || ! id -u plasmalogin >/dev/null 2>&1; then
+    echo "BigLinux login screen theme left off: $greeter or the plasmalogin account is missing" >&2
+    exit 0
+fi
 
 # The logs stay in this root-owned directory; the account gets only a home
 # below it, so it cannot redirect what root writes.

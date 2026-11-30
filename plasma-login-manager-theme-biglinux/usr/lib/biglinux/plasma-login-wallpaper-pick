@@ -25,7 +25,9 @@ for slot in "$dir"/*.ppm "$dir"/*.numlock; do
     [[ -e $slot ]] || continue
     slot_uid=${slot##*/}
     slot_uid=${slot_uid%%.*}
-    getent passwd -- "$slot_uid" >/dev/null || rm -f -- "$slot"
+    # Exit 2 is "no such account"; an unreachable directory service keeps them.
+    getent passwd -- "$slot_uid" >/dev/null
+    (($? == 2)) && rm -f -- "$slot"
 done
 
 source=$fallback

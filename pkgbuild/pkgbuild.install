@@ -2,15 +2,13 @@ post_install() {
 	systemctl --global enable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
 
-post_upgrade() {
-	post_install
-}
-
 pre_remove() {
 	systemctl --global disable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
 
 post_remove() {
-	# The versions the theme loaded on; without the package, nothing reads it.
-	rm -f /var/lib/biglinux/plasma-login-theme-checked
+	# The versions the theme loaded on and the published wallpapers: without the
+	# package, nothing reads them. rm does not follow a link placed there.
+	rm -f /var/lib/biglinux/plasma-login-theme-checked /var/lib/plasmalogin/biglinux-wallpaper
+	rm -rf /var/lib/plasmalogin/biglinux-wallpapers
 }
