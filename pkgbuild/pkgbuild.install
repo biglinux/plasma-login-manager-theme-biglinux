@@ -2,6 +2,19 @@ post_install() {
 	systemctl --global enable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
 
+post_upgrade() {
+	# Both units used to be wanted by default.target, once under the name
+	# plasma-login-wallpaper. They are moved to graphical-session.target only
+	# where such a link exists, so units an administrator disabled stay disabled.
+	local wants=/etc/systemd/user/default.target.wants suffix
+	for suffix in path service; do
+		if [[ -L $wants/plasma-login-wallpaper.$suffix || -L $wants/biglinux-plasma-login-wallpaper.$suffix ]]; then
+			rm -f "$wants/plasma-login-wallpaper.$suffix" "$wants/biglinux-plasma-login-wallpaper.$suffix"
+			systemctl --global enable "biglinux-plasma-login-wallpaper.$suffix"
+		fi
+	done
+}
+
 pre_remove() {
 	systemctl --global disable biglinux-plasma-login-wallpaper.path biglinux-plasma-login-wallpaper.service
 }
