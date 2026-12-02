@@ -2,6 +2,7 @@
 Description=Login screen wallpaper
 # System accounts, the greeter's among them, have no desktop.
 ConditionUser=!@system
+PartOf=graphical-session.target
 
 [Path]
 PathModified=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
@@ -9,4 +10,4 @@ PathModified=%h/.config/kcminputrc
 Unit=biglinux-plasma-login-wallpaper.service
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

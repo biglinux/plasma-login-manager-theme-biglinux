@@ -4,6 +4,9 @@ ConditionUser=!@system
 # Plasma writes its settings several times per change; a start limit would fail
 # the path unit and end the sync for the session.
 StartLimitIntervalSec=0
+PartOf=graphical-session.target
+# A target waits for the units it wants unless they start after it.
+After=graphical-session.target
 
 [Service]
 Type=oneshot
@@ -11,6 +14,7 @@ Type=oneshot
 TimeoutStartSec=90
 ExecStart=/usr/lib/biglinux/plasma-login-wallpaper
 
-# Also once per login, for a wallpaper chosen before this was installed.
+# Also once per desktop login, for a wallpaper chosen before this was
+# installed; a terminal or SSH login has no wallpaper to send.
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
