@@ -50,159 +50,121 @@ Breeze.SessionManagementScreen {
             }
         }
 
-        // The login button is a keyboard's ISO Enter key, the shape of the
-        // Enter icon: a grey L keycap whose top face sits on visible walls,
-        // deeper at the front as seen from above. Pressed, the whole key sinks
-        // and its shadow tightens.
+        // The Enter key: a flat accent square with the return arrow. Inside a
+        // field (a control with a field property) it waits in a quiet tone
+        // until there is a password to send.
         Component {
-            id: loginButtonBackground
-            Item {
+            id: enterBackground
+            Rectangle {
                 id: key
                 readonly property Item control: parent
-                readonly property bool pressed: control?.down ?? false
-                readonly property real travel: Math.max(2, Math.round(Kirigami.Units.gridUnit / 7))
-                readonly property real side: Math.max(2, Math.round(Kirigami.Units.gridUnit / 8))
-                readonly property real front: side * 2.5
-                readonly property real radius: Kirigami.Units.cornerRadius
-                readonly property color legendColor: "#2e3238"
+                readonly property bool idle: control?.field?.length === 0
+                readonly property color accent: screen.Kirigami.Theme.highlightColor
+                readonly property color legendColor: idle ? screen.Kirigami.Theme.textColor : screen.Kirigami.Theme.highlightedTextColor
                 // The stack is disabled from the login request to its answer.
                 readonly property bool checking: !(screen.QQC2.StackView.view?.enabled ?? true)
-
-                // An SVG path of the L inside the given edges, every corner
-                // rounded, the inner one included.
-                function lShape(left, topEdge, right, bottom, notchRight, notchBottom) {
-                    const points = [[notchRight, topEdge], [right, topEdge], [right, bottom], [left, bottom], [left, notchBottom], [notchRight, notchBottom]];
-                    const toward = (from, to) => {
-                        const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-                        const step = Math.min(radius, length / 2) / length;
-                        return [from[0] + (to[0] - from[0]) * step, from[1] + (to[1] - from[1]) * step];
-                    };
-                    let path = "";
-                    for (let i = 0; i < points.length; i++) {
-                        const corner = points[i];
-                        const before = toward(corner, points[(i + points.length - 1) % points.length]);
-                        const after = toward(corner, points[(i + 1) % points.length]);
-                        path += (i === 0 ? "M " : " L ") + before[0] + " " + before[1];
-                        path += " Q " + corner[0] + " " + corner[1] + " " + after[0] + " " + after[1];
+                // Concentric with the field's corners when inside it.
+                radius: Kirigami.Units.cornerRadius * 3 - (control?.inset ?? 0)
+                color: idle ? Qt.rgba(1, 1, 1, control?.down ? 0.08 : (control?.hovered ? 0.2 : 0.14))
+                            : control?.down ? Qt.darker(accent, 1.15) : (control?.hovered ? Qt.lighter(accent, 1.12) : accent)
+                border.width: control?.visualFocus ? 2 : 0
+                border.color: screen.Kirigami.Theme.textColor
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Kirigami.Units.shortDuration
                     }
-                    return path + " Z";
                 }
 
-                Item {
-                    id: cap
-                    // Smaller than the button, which the layout sizes to the
-                    // field's height; the whole button still takes the click.
-                    readonly property real size: Math.round(Math.min(key.width, key.height) * 0.82)
-                    width: size
-                    height: size - key.travel
-                    x: (key.width - width) / 2
-                    y: (key.height - size) / 2 + (key.pressed ? key.travel : 0)
-                    // The notch the L leaves at the top left, as in the icon.
-                    readonly property real notchX: Math.round(width * 0.36)
-                    readonly property real notchY: Math.round(height * 0.36)
-
-                    // Qt Quick's software renderer draws no effects: there the key
-                    // goes without its shadow rather than not at all.
-                    layer.enabled: !screen.softwareRendering
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: "black"
-                        shadowOpacity: key.pressed ? 0.2 : 0.3
-                        shadowBlur: key.pressed ? 0.1 : 0.25
-                        shadowHorizontalOffset: 0
-                        shadowVerticalOffset: key.pressed ? 0.5 : key.travel
+                // The return arrow, mirrored in right-to-left layouts.
+                Shape {
+                    id: legend
+                    anchors.centerIn: parent
+                    width: Kirigami.Units.iconSizes.small
+                    height: width
+                    visible: !key.checking
+                    opacity: key.idle ? 0.8 : 1
+                    preferredRendererType: Shape.CurveRenderer
+                    transform: Scale {
+                        origin.x: legend.width / 2
+                        xScale: key.control?.LayoutMirroring.enabled ? -1 : 1
                     }
-
-                    Shape {
-                        anchors.fill: parent
-                        preferredRendererType: Shape.CurveRenderer
-                        // The walls.
-                        ShapePath {
-                            strokeColor: "#4b4f56"
-                            strokeWidth: 1
-                            fillGradient: LinearGradient {
-                                y1: 0
-                                y2: cap.height
-                                GradientStop { position: 0; color: "#a9adb4" }
-                                GradientStop { position: 1; color: "#6c7078" }
-                            }
-                            PathSvg {
-                                path: key.lShape(0.5, 0.5, cap.width - 0.5, cap.height - 0.5, cap.notchX, cap.notchY)
-                            }
-                        }
-                        // The top face, lighter where the light hits.
-                        ShapePath {
-                            strokeColor: key.control?.visualFocus ? Kirigami.Theme.highlightColor : Qt.rgba(1, 1, 1, 0.7)
-                            strokeWidth: key.control?.visualFocus ? 2 : 1
-                            fillGradient: LinearGradient {
-                                y1: key.side * 0.5
-                                y2: cap.height - key.front
-                                GradientStop { position: 0; color: key.control?.hovered ? "#fbfbfc" : "#f1f2f4" }
-                                GradientStop { position: 1; color: key.control?.hovered ? "#e2e4e8" : "#d4d7dc" }
-                            }
-                            PathSvg {
-                                path: key.lShape(key.side, key.side * 0.5, cap.width - key.side, cap.height - key.front, cap.notchX + key.side, cap.notchY + key.side * 0.5)
-                            }
-                        }
+                    ShapePath {
+                        id: arrow
+                        readonly property real size: legend.width
+                        readonly property real bend: size * 0.64
+                        readonly property real head: size * 0.22
+                        strokeColor: key.legendColor
+                        strokeWidth: Math.max(1.5, Kirigami.Units.gridUnit / 10)
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        startX: size * 0.82
+                        startY: size * 0.14
+                        PathLine { x: arrow.size * 0.82; y: arrow.bend }
+                        PathLine { x: arrow.size * 0.18; y: arrow.bend }
+                        PathMove { x: arrow.size * 0.18 + arrow.head; y: arrow.bend - arrow.head }
+                        PathLine { x: arrow.size * 0.18; y: arrow.bend }
+                        PathLine { x: arrow.size * 0.18 + arrow.head; y: arrow.bend + arrow.head }
                     }
+                }
 
-                    // The legend: the icon's return arrow, down the tall part
-                    // and back along the wide one, at the icon's proportions.
-                    Shape {
-                        anchors.fill: parent
-                        visible: !key.checking
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            id: arrow
-                            readonly property real bend: cap.height * 0.62
-                            readonly property real head: cap.width * 0.1
-                            strokeColor: key.legendColor
-                            strokeWidth: Math.max(1.5, Kirigami.Units.gridUnit / 10)
-                            fillColor: "transparent"
-                            capStyle: ShapePath.RoundCap
-                            joinStyle: ShapePath.RoundJoin
-                            startX: cap.width * 0.7
-                            startY: cap.height * 0.28
-                            PathLine { x: cap.width * 0.7; y: arrow.bend }
-                            PathLine { x: cap.width * 0.32; y: arrow.bend }
-                            PathMove { x: cap.width * 0.32 + arrow.head; y: arrow.bend - arrow.head }
-                            PathLine { x: cap.width * 0.32; y: arrow.bend }
-                            PathLine { x: cap.width * 0.32 + arrow.head; y: arrow.bend + arrow.head }
+                // In the arrow's place while the password is checked; it turns
+                // only then.
+                Shape {
+                    id: spinner
+                    anchors.centerIn: parent
+                    width: Kirigami.Units.iconSizes.small
+                    height: width
+                    visible: key.checking
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: key.legendColor
+                        strokeWidth: Math.max(1.5, Kirigami.Units.gridUnit / 10)
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathAngleArc {
+                            centerX: spinner.width / 2
+                            centerY: spinner.height / 2
+                            radiusX: spinner.width / 2 - 1
+                            radiusY: spinner.height / 2 - 1
+                            startAngle: 0
+                            sweepAngle: 270
                         }
                     }
-
-                    // A spinner in the legend's color while the password is
-                    // checked; it turns only then.
-                    Shape {
-                        id: spinner
-                        x: (cap.width - width) / 2
-                        y: cap.notchY + (cap.height - key.front - cap.notchY - height) / 2
-                        width: Kirigami.Units.iconSizes.small
-                        height: width
-                        visible: key.checking
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeColor: key.legendColor
-                            strokeWidth: Math.max(1.5, Kirigami.Units.gridUnit / 10)
-                            fillColor: "transparent"
-                            capStyle: ShapePath.RoundCap
-                            PathAngleArc {
-                                centerX: spinner.width / 2
-                                centerY: spinner.height / 2
-                                radiusX: spinner.width / 2 - 1
-                                radiusY: spinner.height / 2 - 1
-                                startAngle: 0
-                                sweepAngle: 270
-                            }
-                        }
-                        RotationAnimator on rotation {
-                            from: 0
-                            to: 360
-                            duration: 900
-                            loops: Animation.Infinite
-                            running: spinner.visible
-                        }
+                    RotationAnimator on rotation {
+                        from: 0
+                        to: 360
+                        duration: 900
+                        loops: Animation.Infinite
+                        running: spinner.visible
                     }
+                }
+            }
+        }
+
+        // Inside the password field's end, in place of Plasma's login button
+        // beside it, so the field keeps the form's full width and center.
+        // Created inside the field, so parent is the field.
+        Component {
+            id: enterButton
+            T.AbstractButton {
+                id: enter
+                required property T.Button loginButton
+                readonly property Item field: parent
+                readonly property real inset: Kirigami.Units.smallSpacing
+                anchors.right: parent.right
+                anchors.rightMargin: inset
+                anchors.verticalCenter: parent.verticalCenter
+                width: height
+                height: parent.height - inset * 2
+                focusPolicy: Qt.TabFocus
+                Accessible.name: loginButton.Accessible.name
+                onClicked: loginButton.clicked()
+                Keys.onEnterPressed: clicked()
+                Keys.onReturnPressed: clicked()
+                // The field's text cursor would show over it otherwise.
+                HoverHandler {
+                    cursorShape: Qt.ArrowCursor
                 }
             }
         }
@@ -275,11 +237,9 @@ Breeze.SessionManagementScreen {
             PlasmaComponents3.ComboBox {
                 id: selector
                 // As wide as the chosen desktop's name, centered under the
-                // password field rather than the field and its key. Plasma's own
-                // measure of the entries loops through the custom background.
-                property real fieldCenter: -1
+                // password field. Plasma's own measure of the entries loops
+                // through the custom background.
                 Layout.alignment: Qt.AlignHCenter
-                Layout.rightMargin: fieldCenter < 0 ? 0 : Math.max(0, parent.width - 2 * fieldCenter)
                 implicitWidth: leftPadding + nameMetrics.advanceWidth + rightPadding
                 implicitHeight: Kirigami.Units.gridUnit * 2
                 visible: screen.desktopSessions.length > 1 && !screen.repairMode
@@ -860,6 +820,7 @@ Breeze.SessionManagementScreen {
 
     // The fields, the login button and the session list get the BigLinux
     // shapes; the buttons inside a field (show password) only follow its color.
+    // The password field is the one with showPassword: its echo mode follows it.
     function restyle() {
         // Collected first: restyling adds controls of its own to the same
         // layouts, and the decoration's buttons are not Plasma's.
@@ -889,20 +850,47 @@ Breeze.SessionManagementScreen {
             field.background = fieldBackground.createObject(field);
             field.color = Kirigami.Theme.textColor;
             field.placeholderTextColor = Qt.alpha(Kirigami.Theme.textColor, 0.6);
-            field.leftPadding = Kirigami.Units.iconSizes.small + Kirigami.Units.largeSpacing * 2;
+            // Padding is physical, while the icon and the buttons inside a
+            // field mirror in right-to-left text.
+            const iconSpace = Kirigami.Units.iconSizes.small + Kirigami.Units.largeSpacing * 2;
+            if (field.LayoutMirroring.enabled) {
+                field.rightPadding = iconSpace;
+            } else {
+                field.leftPadding = iconSpace;
+            }
             field.topPadding = Kirigami.Units.largeSpacing;
             field.bottomPadding = Kirigami.Units.largeSpacing;
             // The one thing to do on this screen: the largest control in the form.
             field.implicitHeight = Kirigami.Units.gridUnit * 2.5;
             fieldIcon.createObject(field, {
-                source: field.echoMode === TextInput.Password ? "object-locked-symbolic" : "user-symbolic"
+                source: field.showPassword !== undefined ? "object-locked-symbolic" : "user-symbolic"
             });
             recolorIcons(field);
         }
+        const password = fields.find(field => field.showPassword !== undefined) ?? null;
+        screen.passwordField = password;
         for (const button of buttons) {
-            button.background = loginButtonBackground.createObject(button);
-            // The keycap draws its own legend.
+            button.background = enterBackground.createObject(button);
+            // The key draws its own legend, and stays square when Plasma gives
+            // it a Log In text, for a user without a password.
             button.contentItem = null;
+            button.Layout.preferredWidth = Qt.binding(() => button.Layout.preferredHeight);
+            if (password) {
+                // Shown only for a user who logs in without a password.
+                button.visible = Qt.binding(() => !password.visible);
+                const enter = enterButton.createObject(password, { loginButton: button });
+                enter.background = enterBackground.createObject(enter);
+                // The show password button sits before the Enter key, a small
+                // gap apart.
+                const enterSpace = () => enter.width + enter.inset + Kirigami.Units.smallSpacing;
+                password._rightActionsRow.anchors.rightMargin = Qt.binding(enterSpace);
+                const endPadding = Qt.binding(() => password._rightActionsRow.width + enterSpace());
+                if (password.LayoutMirroring.enabled) {
+                    password.leftPadding = endPadding;
+                } else {
+                    password.rightPadding = endPadding;
+                }
+            }
         }
         for (const label of notices) {
             label.font.italic = false;
@@ -926,11 +914,6 @@ Breeze.SessionManagementScreen {
             selector.rightPadding = Kirigami.Units.iconSizes.small + Kirigami.Units.largeSpacing * 2;
             selector.topPadding = Kirigami.Units.smallSpacing * 2;
             selector.bottomPadding = Kirigami.Units.smallSpacing * 2;
-            const password = fields.find(field => field.echoMode === TextInput.Password);
-            screen.passwordField = password ?? null;
-            if (password?.parent.parent === combo.parent) {
-                selector.fieldCenter = Qt.binding(() => password.parent.x + password.x + password.width / 2);
-            }
             repairBanner.createObject(combo.parent);
             screen.formColumn = combo.parent;
         }
