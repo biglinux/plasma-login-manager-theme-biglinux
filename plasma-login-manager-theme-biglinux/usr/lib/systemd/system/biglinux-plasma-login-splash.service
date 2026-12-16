@@ -1,0 +1,31 @@
+# Keeps the boot splash on screen until Plasma Login has taken the display
+# (plasma-login-splash-handoff). Started by plymouth-quit.service.
+[Unit]
+Description=End the boot splash once the login screen is shown
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/biglinux/plasma-login-splash-handoff
+# It only asks systemd and Plymouth over their local sockets. No PrivateNetwork:
+# Plymouth's socket is in the abstract namespace, which a private one hides.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
