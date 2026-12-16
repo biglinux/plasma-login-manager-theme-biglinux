@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run by plymouth-quit.service (the drop-in of this package). Quitting Plymouth
+# before Plasma Login starts leaves the console on screen until the greeter is
+# drawn. When Plasma Login is about to start, only deactivate the splash: its
+# picture stays and the display is free, and plasma-login-splash-handoff ends
+# Plymouth afterwards. With any other login screen, or none, this is Plymouth's
+# own quit.
+if systemctl list-jobs --no-legend 2>/dev/null | grep -q ' plasmalogin\.service ' &&
+	plymouth deactivate; then
+	systemctl start --no-block biglinux-plasma-login-splash.service && exit 0
+fi
+exec plymouth quit

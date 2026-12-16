@@ -1,0 +1,17 @@
+#!/bin/sh
+# Ends the deactivated splash (biglinux-plasma-login-splash.service). By the time
+# the greeter runs, its compositor owns the display, so quitting keeping the
+# picture changes nothing on screen.
+n=0
+while [ "$n" -lt 150 ]; do
+	# the login screen gave up: give the console back
+	systemctl is-failed --quiet plasmalogin.service && exec plymouth quit
+	if pgrep -f '^/usr/lib/plasma-login-greeter' >/dev/null; then
+		sleep 1
+		break
+	fi
+	n=$((n + 1))
+	sleep 0.2
+done
+systemctl is-active --quiet plasmalogin.service && exec plymouth quit --retain-splash
+exec plymouth quit

@@ -35,9 +35,15 @@ reaches the originals.
   each time the login screen appears, points it at the last user's published
   wallpaper, or the package's own, and sets NumLock; it reads only the greeter's
   own files.
+- `plymouth-quit.service.d` with `usr/lib/biglinux/plasma-login-splash-quit`:
+  when Plasma Login is about to start, deactivates the boot splash instead of
+  quitting it, so its picture stays on screen instead of the console;
+  `biglinux-plasma-login-splash.service` ends Plymouth once the greeter runs.
+  With another login screen, or none, Plymouth quits as before.
 
 Checks: `bash tests/publish.test.sh` (the publisher against hostile files and
-instance names). `systemd-exposure.json` pins the publisher's
+instance names) and `bash tests/splash.test.sh` (what the boot splash does with
+each login screen). `systemd-exposure.json` pins the publisher's and the splash unit's
 `systemd-analyze security` score; a change that raises it needs a new review.
 
 Repair opens System Recovery (`big-recovery`), to fix a system
